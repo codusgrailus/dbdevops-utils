@@ -42,6 +42,16 @@ pipeline:
           versionLabel: v1
           templateInputs:
             type: Custom
+            spec:
+              execution:
+                steps:
+                  - step:
+                      identifier: ApproveFlywayMigrations
+                      type: HarnessApproval
+                      spec:
+                        approvers:
+                          userGroups:
+                            - DbDeploymentApprovers
             variables:
               - name: dbSchema
                 type: String

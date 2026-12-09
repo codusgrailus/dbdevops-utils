@@ -1,0 +1,114 @@
+---
+title: Harness RBAC for centralized Database DevOps
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "16px"
+    lineColor: "#52657A"
+    titleColor: "#12233A"
+    edgeLabelBackground: "#F8FAFC"
+  themeCSS: |
+    .rbac-legend-heading { display: block; margin-bottom: 8px; text-align: left; }
+    .rbac-legend-item { display: block; margin: 0 0 5px; padding: 4px 8px; border: 1px solid; border-radius: 3px; text-align: left; }
+    .rbac-legend-note { display: block; margin-top: 8px; text-align: left; font-size: 13px; }
+    .rbac-legend-serviceAccount { background: #DCEAFF; border-color: #3B65A4; color: #12233A; }
+    .rbac-legend-role { background: #E9E1F8; border-color: #7250A3; color: #2E1B48; }
+    .rbac-legend-resourceGroup { background: #D8F1E9; border-color: #327866; color: #153B32; }
+    .rbac-legend-credential { background: #FFF1CD; border-color: #9A6E1E; color: #462F09; }
+    .rbac-legend-userGroup { background: #FBE0E8; border-color: #A34B68; color: #4E2536; }
+    .rbac-legend-resource { background: #E9EDF1; border-color: #65798D; color: #223345; }
+  flowchart:
+    htmlLabels: true
+    curve: linear
+    nodeSpacing: 35
+    rankSpacing: 42
+    padding: 14
+---
+flowchart TB
+  Admin["<b>Harness account</b><br/>Existing Account Admin token"] -->|"applies RBAC/bootstrap-token"| Bootstrap
+
+  subgraph Org["Organization · senthilorg01"]
+    Bootstrap["<b>Bootstrap service account</b><br/>DbdRbacBootStropServiceAccount"]
+    BootstrapRole["<b>Organization Admin</b><br/>Built-in role"]
+    BootstrapScope["<b>DbRbacBootstrapScope</b><br/>Organization and child projects"]
+    BootstrapKey["<b>Service-account credential</b><br/>DbdBootstrapApiKey → RbacBootstrapToken"]
+    Provisioner["<b>DB team service account</b><br/>DbProvisioner"]
+    TemplatesRole["<b>DbTemplateManager</b>"]
+    TemplatesScope["<b>DbOrgTemplates</b>"]
+    ConnectorRole["<b>DbSharedConnectorUser</b>"]
+    ConnectorScope["<b>DbSharedConnectors</b>"]
+    DbRole["<b>DbProjectProvisioner</b>"]
+    DbScope["<b>DbProjectResources</b>"]
+    Templates["Org-level Flyway stage templates"]
+    Connectors["Named org connectors<br/>Git, Kubernetes and Docker"]
+
+    OrgApp["<b>Org-scoped app deployer</b><br/>payments-team-A1-dbd-deploy-service-account"]
+    AppKey["<b>App API key and token</b><br/>One pair per app project"]
+    AppTemplateRole["<b>DbProjectDeployerTemplateAccess</b><br/>Access shared stage templates"]
+    AppTemplateGroup["<b>DbProjectDeployerTemplates</b><br/>Three named org templates"]
+    AppExecutorRole["<b>DbProjectDeployerExecutor</b><br/>View and execute"]
+    AppPipelineGroup["<b>payments-team-A1-dbd-deploy-pipelines</b><br/>All pipelines in dbdproj02"]
+    AppConnectorRole["<b>DbProjectDeployerConnectorAccess</b><br/>Use selected org connectors"]
+    AppConnectorGroup["<b>payments-team-A1-dbd-deploy-connectors</b><br/>Kubernetes and Docker connectors"]
+    AppSecretRole["<b>DbProjectDeployerSecretAccess</b><br/>Use selected org secrets"]
+    AppSecretGroup["<b>payments-team-A1-dbd-deploy-secrets</b><br/>Named Git connector secret"]
+
+    Bootstrap --> BootstrapKey
+    Bootstrap --> BootstrapRole --> BootstrapScope
+    BootstrapKey -->|"token applies RBAC/"| Provisioner
+    Provisioner --> TemplatesRole --> TemplatesScope --> Templates
+    Provisioner --> ConnectorRole --> ConnectorScope --> Connectors
+    Provisioner --> DbRole --> DbScope
+
+    BootstrapKey -->|"RBAC creates"| OrgApp
+    OrgApp --> AppKey
+    OrgApp -.-> AppTemplateRole -.-> AppTemplateGroup -.-> Templates
+    OrgApp -.-> AppExecutorRole -.-> AppPipelineGroup
+    OrgApp -.-> AppConnectorRole -.-> AppConnectorGroup
+    OrgApp -.-> AppSecretRole -.-> AppSecretGroup
+
+    subgraph Projects["Child projects discovered by RBAC"]
+      DbResources["<b>DB resources managed by DbProvisioner</b><br/>Schemas, instances, JDBC connectors, secrets and pipelines<br/>Input sets when input-set RBAC is enabled"]
+
+      subgraph Target["Application project · dbdproj02"]
+        Approvers["<b>Human approver group</b><br/>DbDeploymentApprovers"]
+        ApproverRole["<b>DbApprovalReviewer</b><br/>View pipeline"]
+        Deployments["<b>DbApprovalPipelines</b><br/>Named pipelines for approvers"]
+        Pipeline["<b>Deployment pipeline</b><br/>TemplateTestNov20_v01"]
+        Approval["<b>Pipeline approval step</b><br/>Uses DbDeploymentApprovers"]
+
+        Approvers -.-> ApproverRole
+        ApproverRole -.-> Deployments
+        Deployments -.-> Pipeline
+        Approvers -.->|"select group in pipeline YAML"| Approval
+        Pipeline --> Approval
+      end
+    end
+
+    DbScope -->|"manage selected types"| DbResources
+
+    Legend["<b class='rbac-legend-heading'>Legend</b><span class='rbac-legend-item rbac-legend-serviceAccount'>Service account</span><span class='rbac-legend-item rbac-legend-role'>Role</span><span class='rbac-legend-item rbac-legend-resourceGroup'>Resource group</span><span class='rbac-legend-item rbac-legend-credential'>API key or token</span><span class='rbac-legend-item rbac-legend-userGroup'>User group</span><span class='rbac-legend-item rbac-legend-resource'>Resource or pipeline step</span><span class='rbac-legend-note'>Dotted lines show later app<br/>bindings and approval setup.</span>"]
+    Bootstrap ~~~ Legend
+  end
+
+  BootstrapKey -->|"RBAC creates"| Approvers
+  DbResources -->|"DB stack provisions"| Pipeline
+  AppPipelineGroup -.-> Pipeline
+
+  classDef serviceAccount fill:#DCEAFF,stroke:#3B65A4,color:#12233A
+  class Bootstrap,Provisioner,OrgApp serviceAccount
+  classDef role fill:#E9E1F8,stroke:#7250A3,color:#2E1B48
+  class BootstrapRole,TemplatesRole,ConnectorRole,DbRole,AppTemplateRole,AppExecutorRole,AppConnectorRole,AppSecretRole,ApproverRole role
+  classDef resourceGroup fill:#D8F1E9,stroke:#327866,color:#153B32
+  class BootstrapScope,TemplatesScope,ConnectorScope,DbScope,AppTemplateGroup,AppPipelineGroup,AppConnectorGroup,AppSecretGroup,Deployments resourceGroup
+  classDef credential fill:#FFF1CD,stroke:#9A6E1E,color:#462F09
+  class Admin,BootstrapKey,AppKey credential
+  classDef userGroup fill:#FBE0E8,stroke:#A34B68,color:#4E2536
+  class Approvers userGroup
+  classDef resource fill:#E9EDF1,stroke:#65798D,color:#223345
+  class Templates,Connectors,DbResources,Pipeline,Approval resource
+  style Legend fill:#FFFFFF,stroke:#819BB8,color:#243447
+  style Org fill:#F6F9FD,stroke:#819BB8,color:#12233A
+  style Projects fill:#EFF6FC,stroke:#819BB8,color:#12233A
+  style Target fill:#FFFFFF,stroke:#819BB8,color:#12233A

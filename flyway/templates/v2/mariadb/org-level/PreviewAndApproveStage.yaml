@@ -175,8 +175,7 @@ template:
                 includePipelineExecutionHistory: true
                 isAutoRejectEnabled: false
                 approvers:
-                  userGroups:
-                    - account._account_all_users
+                  userGroups: <+input>
                   minimumCount: 1
                   disallowPipelineExecutor: false
                 approverInputs: []
