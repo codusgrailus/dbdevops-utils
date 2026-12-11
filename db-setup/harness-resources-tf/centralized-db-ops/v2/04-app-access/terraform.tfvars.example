@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars, uncomment the settings, and replace the sample values.
+#
+# org_id                 = "ExampleOrg"
+# input_set_rbac_enabled = false
+#
+# projects = {
+#   ExampleApp = {
+#     deployer_id           = "ExampleAppDeployer"
+#     approver_group_id     = "ExampleAppDbApprovers"
+#     approval_pipeline_ids = ["ExampleDbMigrationPipeline"]
+#     org_template_ids      = ["FirstTimeSetupStage", "PreviewAndApproveStage", "ApplyOrRollbackStage"]
+#     org_connector_ids     = ["ExampleGitConnector", "ExampleClusterConnector", "ExampleRegistryConnector"]
+#     org_secret_ids        = ["ExampleGitSecret", "ExampleRegistrySecret"]
+#   }
+# }

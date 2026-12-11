@@ -1,0 +1,38 @@
+# Copy to terraform.tfvars, uncomment the settings, and replace the sample values.
+#
+# dbprovisioner_list = [
+#   {
+#     name              = "Example DB Provisioner"
+#     id                = "ExampleDbProvisioner"
+#     scope             = "org"
+#     org_name          = "ExampleOrg"
+#     email             = "db-provisioner@example.com"
+#     expiry_in_days    = 30
+#     project_ids       = ["ExampleApp"]
+#     org_connector_ids = ["ExampleGitConnector", "ExampleClusterConnector", "ExampleRegistryConnector"]
+#   },
+# ]
+#
+# dbdeployer_list = [
+#   {
+#     name           = "Example App Deployer"
+#     id             = "ExampleAppDeployer"
+#     scope          = "org"
+#     org_name       = "ExampleOrg"
+#     email          = "app-deployer@example.com"
+#     expiry_in_days = 30
+#     project_id     = "ExampleApp"
+#   },
+# ]
+#
+# approver_group_list = [
+#   {
+#     name        = "Example App DB Approvers"
+#     id          = "ExampleAppDbApprovers"
+#     org_name    = "ExampleOrg"
+#     project_id  = "ExampleApp"
+#     user_emails = ["db-reviewer@example.com"]
+#   },
+# ]
+#
+# input_set_rbac_enabled = false

@@ -1,0 +1,54 @@
+# Copy to terraform.tfvars, uncomment the settings, and replace the sample values.
+#
+# template_generator_path = "../../../../../flyway/templates/v2/mariadb/org-level/gen_templates.py"
+#
+# org_template_provisioners = {
+#   ExampleOrg = "ExampleDbProvisioner"
+# }
+#
+# projects = {
+#   ExampleApp = {
+#     org_id                = "ExampleOrg"
+#     project_id            = "ExampleApp"
+#     provisioner_token_var = "ExampleDbProvisioner"
+#     approver_group_id     = "ExampleAppDbApprovers"
+#
+#     db_schema = {
+#       identifier        = "ExampleAppSchema"
+#       git_connector_ref = "org.ExampleGitConnector"
+#       repository        = "example-app-migrations"
+#       migrations_path   = "migrations"
+#       toml_path         = "migrations/flyway.toml"
+#     }
+#
+#     jdbc_connectors = {
+#       ExampleAppJdbcConnector = {
+#         url                = "jdbc:mysql://database.example.com:3306/example_app"
+#         username           = "example_migration_user"
+#         password_ref       = "ExampleAppJdbcPassword"
+#         delegate_selectors = ["example-db-delegate"]
+#       }
+#     }
+#
+#     db_instances = {
+#       ExampleAppDbInstance = {
+#         jdbc_connector_ref = "ExampleAppJdbcConnector"
+#         branch             = "main"
+#         tags               = ["env:test"]
+#       }
+#     }
+#
+#     pipeline_input_set = {
+#       identifier                 = "ExampleAppFlywayInputs"
+#       kubernetes_connector_ref   = "org.ExampleClusterConnector"
+#       docker_image_connector_ref = "org.ExampleRegistryConnector"
+#     }
+#   }
+# }
+#
+# # Set the password value only in the ignored local terraform.tfvars.
+# jdbc_passwords = {
+#   ExampleApp = {
+#     ExampleAppJdbcPassword = "REPLACE_WITH_LOCAL_PASSWORD"
+#   }
+# }

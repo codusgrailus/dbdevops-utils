@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars, uncomment the settings, and replace the sample values.
+#
+# dbadmin_list = [
+#   {
+#     name           = "Example DB Admin"
+#     id             = "ExampleDbAdmin"
+#     scope          = "org"
+#     org_name       = "ExampleOrg"
+#     email          = "db-admin@example.com"
+#     expiry_in_days = 30
+#   },
+# ]
