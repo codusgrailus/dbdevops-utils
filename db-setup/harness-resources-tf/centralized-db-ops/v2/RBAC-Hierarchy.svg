@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1040" viewBox="0 0 1740 1040" role="img" aria-labelledby="title description">
+<title id="title">Harness RBAC for centralized Database DevOps</title>
+<desc id="description">Four OpenTofu stacks create DBAdmin credentials, provisioner and deployer accounts, database resources, and app access. The lower diagram shows how role bindings connect each principal to the roles and resource groups that define its access.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 Z" fill="#61748A"/></marker></defs>
+<rect x="0" y="0" width="1740" height="1040" rx="0" fill="#F3F6FA" stroke="none"/>
+<text x="40" y="58" font-family="Arial, Helvetica, sans-serif" font-size="37" font-weight="700" fill="#18283B">Harness RBAC for centralized Database DevOps</text>
+<text x="42" y="91" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#44586E">OpenTofu provisioning and application access across one organization and its projects</text>
+<text x="42" y="139" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#18283B">Provisioning sequence</text>
+<rect x="40" y="155" width="302" height="388" rx="12" fill="#FFFFFF" stroke="#CDD8E3"/>
+<text x="56" y="187" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#45637E">01</text>
+<text x="88" y="187" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#18283B">DB Admin</text>
+<text x="56" y="210" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#44586E">Organization</text>
+<rect x="55" y="225" width="272" height="34" rx="8" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="68" y="248" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#462F09">Account Admin credential</text>
+<rect x="55" y="273" width="272" height="56" rx="8" fill="#DCEAFF" stroke="#3B65A4"/>
+<text x="68" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#12233A">DBAdmin service account</text>
+<text x="68" y="317" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#12233A">One or more per organization</text>
+<rect x="55" y="337" width="272" height="56" rx="8" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="68" y="362" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#462F09">DBAdmin API key and token</text>
+<text x="68" y="381" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#462F09">Used by Steps 02 and 04</text>
+<rect x="55" y="401" width="272" height="56" rx="8" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="68" y="426" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2E1B48">Organization Admin role</text>
+<text x="68" y="445" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#2E1B48">Bound to the DBAdmin account</text>
+<rect x="55" y="465" width="272" height="56" rx="8" fill="#D8F1E9" stroke="#327866"/>
+<text x="68" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#153B32">DBAdmin resource group</text>
+<text x="68" y="509" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">Covers the org and child projects</text>
+<rect x="365" y="155" width="302" height="388" rx="12" fill="#FFFFFF" stroke="#CDD8E3"/>
+<text x="381" y="187" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#45637E">02</text>
+<text x="413" y="187" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#18283B">DB Accounts</text>
+<text x="381" y="210" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#44586E">Organization and projects</text>
+<rect x="380" y="225" width="272" height="34" rx="8" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="393" y="248" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#462F09">DBAdmin token</text>
+<rect x="380" y="273" width="272" height="56" rx="8" fill="#DCEAFF" stroke="#3B65A4"/>
+<text x="393" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#12233A">DB provisioner accounts</text>
+<text x="393" y="317" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#12233A">Manage DB resources and templates</text>
+<rect x="380" y="337" width="272" height="56" rx="8" fill="#DCEAFF" stroke="#3B65A4"/>
+<text x="393" y="362" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#12233A">App deployer accounts</text>
+<text x="393" y="381" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#12233A">Org-scoped, one per app project</text>
+<rect x="380" y="401" width="272" height="56" rx="8" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="393" y="426" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#462F09">API keys and service tokens</text>
+<text x="393" y="445" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#462F09">Provisioner and deployer exports</text>
+<rect x="380" y="465" width="272" height="56" rx="8" fill="#FBE0E8" stroke="#A34B68"/>
+<text x="393" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#4E2536">DB approver groups</text>
+<text x="393" y="509" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#4E2536">Created in each app project</text>
+<rect x="690" y="155" width="302" height="388" rx="12" fill="#FFFFFF" stroke="#CDD8E3"/>
+<text x="706" y="187" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#45637E">03</text>
+<text x="738" y="187" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#18283B">DB DevOps Resources</text>
+<text x="706" y="210" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#44586E">Organization and projects</text>
+<rect x="705" y="225" width="272" height="34" rx="8" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="718" y="248" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#462F09">DB provisioner tokens</text>
+<rect x="705" y="273" width="272" height="56" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="718" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">Shared stage templates</text>
+<text x="718" y="317" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">Setup, preview, apply or rollback</text>
+<rect x="705" y="337" width="272" height="56" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="718" y="362" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">Database schema and instances</text>
+<text x="718" y="381" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">Created per app project</text>
+<rect x="705" y="401" width="272" height="56" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="718" y="426" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">JDBC connectors and secrets</text>
+<text x="718" y="445" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">Created per app project</text>
+<rect x="705" y="465" width="272" height="56" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="718" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">Pipeline and input set</text>
+<text x="718" y="509" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">Created per app project</text>
+<rect x="1015" y="155" width="302" height="388" rx="12" fill="#FFFFFF" stroke="#CDD8E3"/>
+<text x="1031" y="187" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#45637E">04</text>
+<text x="1063" y="187" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#18283B">App Access</text>
+<text x="1031" y="210" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#44586E">Organization and projects</text>
+<rect x="1030" y="225" width="272" height="34" rx="8" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="1043" y="248" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#462F09">DBAdmin token</text>
+<rect x="1030" y="273" width="272" height="56" rx="8" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="1043" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2E1B48">App deployer roles</text>
+<text x="1043" y="317" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#2E1B48">Execute pipelines and use org resources</text>
+<rect x="1030" y="337" width="272" height="56" rx="8" fill="#D8F1E9" stroke="#327866"/>
+<text x="1043" y="362" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#153B32">App deployer resource groups</text>
+<text x="1043" y="381" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">Project pipelines and named org resources</text>
+<rect x="1030" y="401" width="272" height="56" rx="8" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="1043" y="426" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2E1B48">Approval reviewer role</text>
+<text x="1043" y="445" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#2E1B48">View pipelines for human approvals</text>
+<rect x="1030" y="465" width="272" height="56" rx="8" fill="#D8F1E9" stroke="#327866"/>
+<text x="1043" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#153B32">Approval pipeline resource group</text>
+<text x="1043" y="509" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">Named pipelines in the app project</text>
+<path d="M345 243 H362" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M670 243 H687" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M995 243 H1012" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1341" y="155" width="359" height="388" rx="12" fill="#FFFFFF" stroke="#CDD8E3"/>
+<text x="1362" y="187" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#18283B">Legend</text>
+<rect x="1362" y="209" width="28" height="21" rx="5" fill="#DCEAFF" stroke="#3B65A4"/>
+<text x="1402" y="225" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#18283B">Service account</text>
+<rect x="1362" y="250" width="28" height="21" rx="5" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="1402" y="266" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#18283B">Role</text>
+<rect x="1362" y="291" width="28" height="21" rx="5" fill="#D8F1E9" stroke="#327866"/>
+<text x="1402" y="307" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#18283B">Resource group</text>
+<rect x="1362" y="332" width="28" height="21" rx="5" fill="#FFF1CD" stroke="#9A6E1E"/>
+<text x="1402" y="348" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#18283B">Credential</text>
+<rect x="1362" y="373" width="28" height="21" rx="5" fill="#FBE0E8" stroke="#A34B68"/>
+<text x="1402" y="389" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#18283B">Human approver group</text>
+<rect x="1362" y="414" width="28" height="21" rx="5" fill="#E9EDF1" stroke="#65798D"/>
+<text x="1402" y="430" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#18283B">Harness resource</text>
+<text x="1362" y="478" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#44586E">Arrows show provisioning order above and</text>
+<text x="1362" y="498" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#44586E">role-binding relationships below.</text>
+<rect x="40" y="567" width="1660" height="430" rx="12" fill="#FFFFFF" stroke="#CDD8E3"/>
+<text x="60" y="605" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#18283B">How Step 04 grants application access</text>
+<text x="61" y="630" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#44586E">Each binding pairs a principal with a role and a resource group. The role sets the actions. The group sets the scope.</text>
+<text x="61" y="671" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#45637E">Principal</text>
+<text x="375" y="671" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#45637E">Role</text>
+<text x="718" y="671" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#45637E">Resource group</text>
+<text x="1129" y="671" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#45637E">Accessible resources</text>
+<rect x="61" y="685" width="264" height="73" rx="8" fill="#DCEAFF" stroke="#3B65A4"/>
+<text x="74" y="710" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#12233A">App deployer</text>
+<text x="74" y="729" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#12233A">Service account · org scope</text>
+<rect x="375" y="685" width="292" height="73" rx="8" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="388" y="710" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2E1B48">Pipeline executor</text>
+<text x="388" y="729" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#2E1B48">View and execute pipelines</text>
+<rect x="718" y="685" width="360" height="73" rx="8" fill="#D8F1E9" stroke="#327866"/>
+<text x="731" y="710" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#153B32">App project pipelines</text>
+<text x="731" y="729" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">Org group targeting one project</text>
+<rect x="1129" y="685" width="543" height="73" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="1142" y="710" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">Pipelines in one project</text>
+<text x="1142" y="729" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">All pipelines in that app project</text>
+<text x="1142" y="746" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">Input-set view is optional</text>
+<path d="M332 721 H367" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M674 721 H710" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1085 721 H1121" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="61" y="779" width="264" height="73" rx="8" fill="#DCEAFF" stroke="#3B65A4"/>
+<text x="74" y="804" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#12233A">App deployer</text>
+<text x="74" y="823" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#12233A">Service account · org scope</text>
+<rect x="375" y="779" width="292" height="73" rx="8" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="388" y="804" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2E1B48">Shared resource access</text>
+<text x="388" y="823" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#2E1B48">Use templates, connectors and secrets</text>
+<rect x="718" y="779" width="360" height="73" rx="8" fill="#D8F1E9" stroke="#327866"/>
+<text x="731" y="804" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#153B32">Named org resource groups</text>
+<text x="731" y="823" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">Separate groups for templates,</text>
+<text x="731" y="840" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">connectors and secrets</text>
+<rect x="1129" y="779" width="543" height="73" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="1142" y="804" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">Shared org resources</text>
+<text x="1142" y="823" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">Only the configured templates,</text>
+<text x="1142" y="840" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">connectors and secrets</text>
+<path d="M332 815 H367" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M674 815 H710" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1085 815 H1121" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="61" y="873" width="264" height="73" rx="8" fill="#FBE0E8" stroke="#A34B68"/>
+<text x="74" y="898" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#4E2536">DB approver group</text>
+<text x="74" y="917" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#4E2536">Humans · project scope</text>
+<rect x="375" y="873" width="292" height="73" rx="8" fill="#E9E1F8" stroke="#7250A3"/>
+<text x="388" y="898" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2E1B48">Approval reviewer</text>
+<text x="388" y="917" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#2E1B48">View pipeline executions</text>
+<rect x="718" y="873" width="360" height="73" rx="8" fill="#D8F1E9" stroke="#327866"/>
+<text x="731" y="898" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#153B32">Named approval pipelines</text>
+<text x="731" y="917" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#153B32">Project-level resource group</text>
+<rect x="1129" y="873" width="543" height="73" rx="8" fill="#E9EDF1" stroke="#65798D"/>
+<text x="1142" y="898" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#223345">Selected approval pipelines</text>
+<text x="1142" y="917" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#223345">The approval step names the user group</text>
+<path d="M332 909 H367" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M674 909 H710" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1085 909 H1121" fill="none" stroke="#61748A" stroke-width="1.6" marker-end="url(#arrow)"/>
+</svg>
