@@ -23,10 +23,16 @@ provider "harness" {
 data "external" "project_yaml" {
   for_each = var.projects
 
-  program = [
-    "python3", abspath(var.template_generator_path),
-    "-org_id", each.value.org_id, "-proj_id", each.value.project_id, "--json",
-  ]
+  program = concat(
+    [
+      "python3", abspath(var.template_generator_path),
+      "-org_id", each.value.org_id, "-proj_id", each.value.project_id, "--json",
+    ],
+    length(each.value.opa_policy_set_list) == 0 ? [] : concat(
+      ["-apply_policy_pipeline_file", var.pipeline_yaml_file],
+      flatten([for ref in each.value.opa_policy_set_list : ["-apply_policy_set", ref]]),
+    ),
+  )
 }
 
 module "project" {

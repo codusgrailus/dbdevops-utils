@@ -36,3 +36,27 @@
 # ]
 #
 # input_set_rbac_enabled = false
+#
+# opa_policy_defs_list = [
+#   {
+#     id        = "FlywayNoDrop"
+#     name      = "Flyway No Drop"
+#     scope     = "org"
+#     org_id    = "ExampleOrg"
+#     file_name = "no-drop-table-or-database.rego"
+#   },
+# ]
+#
+# opa_policy_set_defs_list = [
+#   {
+#     id     = "FlywayNoDrop"
+#     name   = "Flyway No Drop"
+#     type   = "custom"
+#     action = "onstep"
+#     scope  = "org"
+#     org_id = "ExampleOrg"
+#     policies = {
+#       FlywayNoDrop = "error"
+#     }
+#   },
+# ]

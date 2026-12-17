@@ -14,20 +14,32 @@ locals {
     if project.verification_input_set != null
   ])
 
+  org_stage_templates = flatten([
+    for org_id, provisioner in var.org_template_provisioners : [
+      for filename in setunion(
+        var.template_yaml_files_list,
+        contains(local.verification_org_ids, org_id) ? ["VerifyFlywayChangeStage.yaml"] : [],
+        ) : {
+        org_id      = org_id
+        provisioner = provisioner
+        yaml        = data.external.org_yaml[org_id].result[filename]
+        metadata    = yamldecode(data.external.org_yaml[org_id].result[filename]).template
+      }
+    ]
+  ])
+
+  project_policy_templates = [
+    for key, project in var.projects : {
+      org_id      = project.org_id
+      provisioner = var.org_template_provisioners[project.org_id]
+      yaml        = data.external.project_yaml[key].result["ApplyWithPolicyStage.yaml"]
+      metadata    = yamldecode(data.external.project_yaml[key].result["ApplyWithPolicyStage.yaml"]).template
+    } if length(project.opa_policy_set_list) > 0
+  ]
+
   stage_templates = {
-    for item in flatten([
-      for org_id, provisioner in var.org_template_provisioners : [
-        for filename in setunion(
-          var.template_yaml_files_list,
-          contains(local.verification_org_ids, org_id) ? ["VerifyFlywayChangeStage.yaml"] : [],
-          ) : {
-          org_id      = org_id
-          provisioner = provisioner
-          yaml        = data.external.org_yaml[org_id].result[filename]
-          metadata    = yamldecode(data.external.org_yaml[org_id].result[filename]).template
-        }
-      ]
-    ]) : "${item.org_id}/${item.metadata.identifier}:${item.metadata.versionLabel}" => item
+    for item in concat(local.org_stage_templates, local.project_policy_templates) :
+    "${item.org_id}/${item.metadata.identifier}:${item.metadata.versionLabel}" => item
   }
 }
 

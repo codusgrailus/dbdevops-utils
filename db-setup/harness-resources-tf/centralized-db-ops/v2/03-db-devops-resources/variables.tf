@@ -61,6 +61,7 @@ variable "projects" {
     project_id            = string
     provisioner_token_var = string
     approver_group_id     = string
+    opa_policy_set_list   = optional(list(string), [])
     db_schema = object({
       identifier        = string
       name              = optional(string)
@@ -157,6 +158,15 @@ variable "projects" {
       if project.verification_input_set != null
     ])
     error_message = "For Flyway verification, set max_matrix_concurrency to a positive whole number."
+  }
+
+  validation {
+    condition = alltrue([
+      for project in values(var.projects) :
+      length(distinct(project.opa_policy_set_list)) == length(project.opa_policy_set_list) &&
+      alltrue([for ref in project.opa_policy_set_list : can(regex("^((org|account)[.])?[A-Za-z_][A-Za-z0-9_$]{0,127}$", ref))])
+    ])
+    error_message = "opa_policy_set_list must contain unique Harness policy set identifiers, optionally prefixed with org. or account."
   }
 
   validation {

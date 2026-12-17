@@ -2,6 +2,7 @@
 """Generate Harness stage, pipeline, and input-set YAML for a target organization and project."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ import sys
 
 ENTITY_ROOT = re.compile(r"^(template|pipeline|inputSet):[ \t]*$", re.MULTILINE)
 SCOPE_FIELD = r"^  {field}:[^\r\n]*"
+POLICY_STAGE_FILE = "ApplyWithPolicyStage.yaml"
 
 
 def harness_identifier(value: str) -> str:
@@ -43,6 +45,39 @@ def render_yaml(source: Path, org_id: str, project_id: str) -> str:
     return text
 
 
+def policy_set_reference(value: str) -> str:
+    identifier = value
+    if value.startswith(("org.", "account.")):
+        identifier = value.split(".", 1)[1]
+    harness_identifier(identifier)
+    return value
+
+
+def render_policy_stage(source: Path, org_id: str, project_id: str, policy_sets: list[str]) -> tuple[str, str]:
+    prefix = "ApplyWithPolicyStage_"
+    identifier = prefix + project_id
+    if len(identifier) > 128:
+        suffix = "_" + sha256(project_id.encode()).hexdigest()[:12]
+        identifier = identifier[:128 - len(suffix)] + suffix
+
+    stage = render_yaml(source, org_id, project_id)
+    stage, identifier_count = re.subn(
+        r"^(  (?:name|identifier): )ApplyWithPolicyStage$",
+        lambda match: match[1] + identifier,
+        stage,
+        flags=re.MULTILINE,
+    )
+    stage, policy_count = re.subn(
+        r"^([ \t]+policySets:[ \t]+)\[\][ \t]*$",
+        lambda match: match[1] + json.dumps(policy_sets),
+        stage,
+        flags=re.MULTILINE,
+    )
+    if identifier_count != 2 or policy_count != 1:
+        raise ValueError(f"{source.name}: expected the template name, ID, and one empty policy set list")
+    return identifier, stage
+
+
 def main() -> int:
     source_dir = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
@@ -60,17 +95,35 @@ def main() -> int:
         help="output directory (default: .generated_templates beside the source YAML)",
     )
     parser.add_argument(
+        "-apply_policy_pipeline_file",
+        help="render the named pipeline using a project-specific Flyway apply stage",
+    )
+    parser.add_argument(
+        "-apply_policy_set",
+        action="append",
+        type=policy_set_reference,
+        default=[],
+        help="policy set to attach to DBSchemaApply, repeat for multiple sets",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="print a JSON map of filenames to rendered YAML without writing files",
     )
     for argument in sys.argv[1:]:
         option, equals, _ = argument.partition("=")
-        if equals and option in ("-org_id", "-proj_id", "-inputset_id", "-out_dir"):
+        if equals and option in (
+            "-org_id", "-proj_id", "-inputset_id", "-out_dir",
+            "-apply_policy_pipeline_file", "-apply_policy_set",
+        ):
             parser.error(f"use {option} VALUE with a space")
     args = parser.parse_args()
+    if bool(args.apply_policy_pipeline_file) != bool(args.apply_policy_set):
+        parser.error("provide -apply_policy_pipeline_file and at least one -apply_policy_set together")
+    if len(set(args.apply_policy_set)) != len(args.apply_policy_set):
+        parser.error("policy set references must be unique")
 
-    sources = sorted(source_dir.glob("*.yaml"))
+    sources = sorted(source for source in source_dir.glob("*.yaml") if source.name != POLICY_STAGE_FILE)
     created = []
     try:
         if not sources:
@@ -79,6 +132,21 @@ def main() -> int:
             source.name: render_yaml(source, args.org_id, args.proj_id)
             for source in sources
         }
+        policy_pipeline = args.apply_policy_pipeline_file
+        if policy_pipeline is not None:
+            if policy_pipeline not in outputs:
+                raise ValueError(f"Pipeline YAML not found: {policy_pipeline}")
+            template_id, outputs[POLICY_STAGE_FILE] = render_policy_stage(
+                source_dir / POLICY_STAGE_FILE, args.org_id, args.proj_id, args.apply_policy_set,
+            )
+            outputs[policy_pipeline], count = re.subn(
+                r"^([ \t]+templateRef:[ \t]*)org\.ApplyOrRollbackStage[ \t]*$",
+                lambda match: f"{match[1]}org.{template_id}",
+                outputs[policy_pipeline],
+                flags=re.MULTILINE,
+            )
+            if count != 1:
+                raise ValueError(f"{policy_pipeline}: expected exactly one org.ApplyOrRollbackStage reference")
         sample_inputset = "sample_inputset.yaml"
         if args.inputset_id is not None:
             if sample_inputset not in outputs:

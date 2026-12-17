@@ -66,3 +66,64 @@ variable "input_set_rbac_enabled" {
   default     = false
   description = "Grant DB provisioners input-set management when Harness input-set RBAC is enabled."
 }
+
+variable "opa_policy_defs_list" {
+  description = "Org-scoped OPA policies and their Rego filenames."
+  type = list(object({
+    id        = string
+    name      = string
+    scope     = string
+    org_id    = string
+    file_name = string
+  }))
+  default  = []
+  nullable = false
+
+  validation {
+    condition     = length(distinct([for policy in var.opa_policy_defs_list : policy.id])) == length(var.opa_policy_defs_list)
+    error_message = "Use a unique ID for each OPA policy."
+  }
+
+  validation {
+    condition = alltrue([
+      for policy in var.opa_policy_defs_list :
+      policy.scope == "org" &&
+      can(regex("^[A-Za-z_][A-Za-z0-9_$]{0,127}$", policy.org_id)) &&
+      can(regex("^[A-Za-z_][A-Za-z0-9_$]{0,127}$", policy.id)) &&
+      can(regex("^[A-Za-z0-9_-][A-Za-z0-9_.-]*[.]rego$", policy.file_name))
+    ])
+    error_message = "Each OPA policy must use scope org, valid Harness IDs, and a .rego filename without directory components."
+  }
+}
+
+variable "opa_policy_set_defs_list" {
+  description = "Org-scoped OPA policy sets with a map of policy IDs to severity."
+  type = list(object({
+    id       = string
+    name     = string
+    type     = string
+    action   = string
+    scope    = string
+    org_id   = string
+    policies = map(string)
+  }))
+  default  = []
+  nullable = false
+
+  validation {
+    condition     = length(distinct([for policy_set in var.opa_policy_set_defs_list : policy_set.id])) == length(var.opa_policy_set_defs_list)
+    error_message = "Use a unique ID for each OPA policy set."
+  }
+
+  validation {
+    condition = alltrue([
+      for policy_set in var.opa_policy_set_defs_list :
+      policy_set.scope == "org" &&
+      can(regex("^[A-Za-z_][A-Za-z0-9_$]{0,127}$", policy_set.org_id)) &&
+      can(regex("^[A-Za-z_][A-Za-z0-9_$]{0,127}$", policy_set.id)) &&
+      try(length(policy_set.policies) > 0, false) &&
+      try(alltrue([for severity in values(policy_set.policies) : contains(["error", "warning"], severity)]), false)
+    ])
+    error_message = "Each OPA policy set must use scope org, valid Harness IDs, and at least one policy with severity error or warning."
+  }
+}

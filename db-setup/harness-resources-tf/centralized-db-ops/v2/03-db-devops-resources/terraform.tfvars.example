@@ -12,6 +12,7 @@
 #     project_id            = "ExampleApp"
 #     provisioner_token_var = "ExampleDbProvisioner"
 #     approver_group_id     = "ExampleAppDbApprovers"
+#     opa_policy_set_list   = ["org.FlywayNoDrop"]
 #
 #     db_schema = {
 #       identifier        = "ExampleAppSchema"
