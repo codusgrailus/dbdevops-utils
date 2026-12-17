@@ -1,0 +1,179 @@
+template:
+  name: VerifyFlywayChangeStage
+  identifier: VerifyFlywayChangeStage
+  versionLabel: v1
+  type: Stage
+  orgIdentifier: ExampleOrg
+  tags: {}
+  spec:
+    type: Custom
+    spec:
+      execution:
+        steps:
+          - stepGroup:
+              name: ValidateVerificationRequest
+              identifier: ValidateVerificationRequest
+              stepGroupInfra:
+                type: KubernetesDirect
+                spec:
+                  connectorRef: <+stage.variables.kubernetesConnectorRef>
+              steps:
+                - step:
+                    type: Run
+                    name: ValidateVerificationInputs
+                    identifier: ValidateVerificationInputs
+                    spec:
+                      connectorRef: <+stage.variables.dockerImageConnectorRef>
+                      image: alpine:3.21
+                      shell: Sh
+                      envVariables:
+                        DB_INSTANCES: <+stage.variables.databaseInstances>
+                        EXPECTED_CHANGES: <+stage.variables.instanceExpectedChanges>
+                      command: |-
+                        set -eu
+                        apk add --no-cache jq
+
+                        VERIFICATION_PLAN=$(jq -cn --arg instances "$DB_INSTANCES" --arg checks "$EXPECTED_CHANGES" '
+                          def trim: gsub("^ +| +$"; "");
+                          def valid_instance: test("^[A-Za-z_][A-Za-z0-9_$]*$");
+                          def valid_version: test("^[0-9]+([._][0-9]+)*$");
+
+                          ($instances | split(",") | map(trim)) as $targets
+                          | if ($targets | length) == 0 or any($targets[]; valid_instance | not) then
+                              error("databaseInstances must contain valid instance IDs")
+                            elif ($targets | unique | length) != ($targets | length) then
+                              error("databaseInstances must not contain duplicate IDs")
+                            else . end
+                          | ($checks | split(",") | map(
+                              split(":") | map(trim)
+                              | if length != 2 or (.[0] | valid_instance | not) then
+                                  error("Use instance:version or instance:version|version in instanceExpectedChanges")
+                                else . end
+                              | (.[1] | split("|") | map(trim)) as $changes
+                              | if ($changes | length) == 0 or any($changes[]; valid_version | not) then
+                                  error("Use the exact numeric version printed by Flyway info")
+                                else {instance: .[0], changes: $changes} end
+                            )) as $expectations
+                          | if ($expectations | map(.instance) | sort) != ($targets | sort) then
+                              error("Provide exactly one expectation entry per listed instance and no extra entries")
+                            else $expectations end
+                        ')
+
+                        export VERIFICATION_PLAN
+                      outputVariables:
+                        - name: VERIFICATION_PLAN
+                          type: String
+                          value: VERIFICATION_PLAN
+                    timeout: 5m
+          - stepGroup:
+              name: VerifyDatabaseChanges
+              identifier: VerifyDatabaseChanges
+              stepGroupInfra:
+                type: KubernetesDirect
+                spec:
+                  connectorRef: <+stage.variables.kubernetesConnectorRef>
+                  sharedPaths:
+                    - /harness
+              strategy:
+                matrix:
+                  maxConcurrency: <+stage.variables.maxMatrixConcurrency>
+                  dbInstance: <+stage.variables.databaseInstances.replace(" ", "").split(",")>
+                onFailure: RunAll
+              steps:
+                - step:
+                    type: FlywayCommand
+                    name: ReadFlywayInfo
+                    identifier: ReadFlywayInfo
+                    spec:
+                      connectorRef: <+stage.variables.dockerImageConnectorRef>
+                      dbSchema: <+stage.variables.dbSchema>
+                      dbInstance: <+matrix.dbInstance>
+                      command: info
+                      settings:
+                        outputType: json
+                        outputFile: /harness/verify_flyway_<+matrix.dbInstance>_info.json
+                    timeout: 10m
+                - step:
+                    type: Run
+                    name: EvaluateDatabaseChanges
+                    identifier: EvaluateDatabaseChanges
+                    when:
+                      stageStatus: All
+                    spec:
+                      connectorRef: <+stage.variables.dockerImageConnectorRef>
+                      image: alpine:3.21
+                      shell: Sh
+                      envVariables:
+                        DB_INSTANCE: <+matrix.dbInstance>
+                        VERIFICATION_PLAN: <+execution.steps.ValidateVerificationRequest.steps.ValidateVerificationInputs.output.outputVariables.VERIFICATION_PLAN>
+                      command: |-
+                        set -eu
+                        apk add --no-cache jq
+
+                        info="/harness/verify_flyway_${DB_INSTANCE}_info.json"
+                        if [ ! -s "$info" ]; then
+                          printf '%s: FAIL (Flyway info output missing)\n' "$DB_INSTANCE"
+                          exit 1
+                        fi
+
+                        if ! result=$(jq -ces --arg instance "$DB_INSTANCE" --argjson plan "$VERIFICATION_PLAN" '
+                          if length != 1 then error("Expected one Flyway info response") else .[0] end
+                          | if type != "object" or .operation != "info"
+                              or .exception != null or .error != null or .licenseFailed == true
+                              or (.migrations | type) != "array" then
+                              error("Invalid or unsuccessful Flyway info response")
+                            else .migrations end
+                          | map(select(.category == "Versioned" and .type != "SQL_BASELINE" and .type != "BASELINE")) as $migrations
+                          | ([$plan[] | select(.instance == $instance)] | if length == 1 then .[0].changes
+                              else error("Expected one verification entry for the database instance") end)
+                          | map(. as $change
+                              | [$migrations[] | select(.version == $change)] as $matches
+                              | {
+                                  change: $change,
+                                  states: ($matches | map(.state)),
+                                  passed: (($matches | length) == 1 and $matches[0].state == "Success")
+                                }
+                            )
+                        ' "$info"); then
+                          printf '%s: FAIL (verification plan or Flyway info output invalid)\n' "$DB_INSTANCE"
+                          exit 1
+                        fi
+
+                        printf '%s\n' "$result" | jq -r --arg instance "$DB_INSTANCE" '
+                          $instance + ": " + (if any(.[]; .passed) then "PASS" else "FAIL" end)
+                            + " (" + (map(.change + "="
+                              + (if (.states | length) == 0 then "Absent"
+                                 elif (.states | length) > 1 then "Ambiguous"
+                                 else (.states[0] // "Unknown") end)
+                              ) | join(", ")) + ")"
+                        '
+                        printf '%s\n' "$result" | jq -e 'any(.[]; .passed)' > /dev/null
+                    timeout: 5m
+    variables:
+      - name: dbSchema
+        type: String
+        required: true
+        value: <+input>
+      - name: databaseInstances
+        type: String
+        description: Comma-separated database instance IDs.
+        required: true
+        value: <+input>
+      - name: instanceExpectedChanges
+        type: String
+        description: One instance:version entry per database. Copy the version exactly as printed by Flyway info. Use a pipe for alternatives.
+        required: true
+        value: <+input>
+      - name: maxMatrixConcurrency
+        type: Number
+        description: Maximum number of parallel database checks as a positive whole number.
+        required: true
+        value: <+input>
+      - name: kubernetesConnectorRef
+        type: String
+        required: true
+        value: <+input>
+      - name: dockerImageConnectorRef
+        type: String
+        required: true
+        value: <+input>

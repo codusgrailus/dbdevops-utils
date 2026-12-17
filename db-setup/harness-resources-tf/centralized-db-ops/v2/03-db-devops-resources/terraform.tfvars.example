@@ -43,6 +43,13 @@
 #       kubernetes_connector_ref   = "org.ExampleClusterConnector"
 #       docker_image_connector_ref = "org.ExampleRegistryConnector"
 #     }
+#
+#     # Optional standalone verification pipeline and input set.
+#     verification_input_set = {
+#       identifier                = "ExampleAppFlywayVerificationInputs"
+#       database_instance_ids     = ["ExampleAppDbInstance"]
+#       instance_expected_changes = "ExampleAppDbInstance:26"
+#     }
 #   }
 # }
 #

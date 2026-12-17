@@ -9,10 +9,18 @@ data "external" "org_yaml" {
 }
 
 locals {
+  verification_org_ids = toset([
+    for project in values(var.projects) : project.org_id
+    if project.verification_input_set != null
+  ])
+
   stage_templates = {
     for item in flatten([
       for org_id, provisioner in var.org_template_provisioners : [
-        for filename in var.template_yaml_files_list : {
+        for filename in setunion(
+          var.template_yaml_files_list,
+          contains(local.verification_org_ids, org_id) ? ["VerifyFlywayChangeStage.yaml"] : [],
+          ) : {
           org_id      = org_id
           provisioner = provisioner
           yaml        = data.external.org_yaml[org_id].result[filename]

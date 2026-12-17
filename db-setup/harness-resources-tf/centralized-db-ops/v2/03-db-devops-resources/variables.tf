@@ -93,6 +93,12 @@ variable "projects" {
       enable_baseline            = optional(bool, false)
       enable_manual_approval     = optional(bool, true)
     })
+    verification_input_set = optional(object({
+      identifier                = string
+      name                      = optional(string)
+      database_instance_ids     = optional(list(string))
+      instance_expected_changes = string
+    }))
   }))
 
   validation {
@@ -126,6 +132,31 @@ variable "projects" {
       alltrue([for id in coalesce(project.pipeline_input_set.database_instance_ids, keys(project.db_instances)) : contains(keys(project.db_instances), id)])
     ])
     error_message = "Each project needs at least one DB instance. Use configured connector IDs and DB instance IDs in references."
+  }
+
+  validation {
+    condition = alltrue([
+      for project in values(var.projects) :
+      can(regex("^[A-Za-z_][A-Za-z0-9_$]{0,127}$", project.verification_input_set.identifier)) &&
+      try(trimspace(project.verification_input_set.instance_expected_changes) != "", false) &&
+      (
+        project.verification_input_set.database_instance_ids == null ? true :
+        length(project.verification_input_set.database_instance_ids) > 0 &&
+        alltrue([for id in project.verification_input_set.database_instance_ids : contains(keys(project.db_instances), id)])
+      )
+      if project.verification_input_set != null
+    ])
+    error_message = "Each verification input set needs a valid identifier and expected changes. If specified, the instance list must contain configured DB instances."
+  }
+
+  validation {
+    condition = alltrue([
+      for project in values(var.projects) :
+      project.pipeline_input_set.max_matrix_concurrency >= 1 &&
+      floor(project.pipeline_input_set.max_matrix_concurrency) == project.pipeline_input_set.max_matrix_concurrency
+      if project.verification_input_set != null
+    ])
+    error_message = "For Flyway verification, set max_matrix_concurrency to a positive whole number."
   }
 
   validation {

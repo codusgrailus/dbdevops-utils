@@ -1,0 +1,27 @@
+inputSet:
+  name: VerifyFlywayChangeInputs
+  identifier: VerifyFlywayChangeInputs
+  orgIdentifier: ExampleOrg
+  projectIdentifier: ExampleProject
+  tags: {}
+  pipeline:
+    identifier: VerifyFlywayChangePipeline
+    variables:
+      - name: dbSchema
+        type: String
+        value: ExampleDbSchema
+      - name: databaseInstances
+        type: String
+        value: "inst01,inst02"
+      - name: instanceExpectedChanges
+        type: String
+        value: "inst01:27|29, inst02:26"
+      - name: maxMatrixConcurrency
+        type: Number
+        value: 2
+      - name: kubernetesConnectorRef
+        type: String
+        value: org.ExampleKubernetesConnector
+      - name: dockerImageConnectorRef
+        type: String
+        value: org.ExampleDockerConnector

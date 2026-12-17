@@ -41,5 +41,7 @@ module "project" {
   jdbc_passwords       = lookup(var.jdbc_passwords, each.key, {})
   source_pipeline_yaml = data.external.project_yaml[each.key].result[var.pipeline_yaml_file]
 
+  source_verification_pipeline_yaml = each.value.verification_input_set == null ? null : data.external.project_yaml[each.key].result["verify_flyway_change_pipeline.yaml"]
+
   depends_on = [harness_platform_template.stage]
 }

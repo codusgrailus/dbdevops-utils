@@ -20,6 +20,11 @@ variable "source_pipeline_yaml" {
   type = string
 }
 
+variable "source_verification_pipeline_yaml" {
+  type    = string
+  default = null
+}
+
 locals {
   database_instance_ids = coalesce(var.project.pipeline_input_set.database_instance_ids, keys(var.project.db_instances))
 

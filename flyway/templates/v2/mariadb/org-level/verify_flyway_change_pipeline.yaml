@@ -1,0 +1,61 @@
+pipeline:
+  name: VerifyFlywayChangePipeline
+  identifier: VerifyFlywayChangePipeline
+  orgIdentifier: ExampleOrg
+  projectIdentifier: ExampleProject
+  tags: {}
+  stages:
+    - stage:
+        name: VerifyFlywayChangeStage
+        identifier: VerifyFlywayChangeStage
+        tags: {}
+        template:
+          templateRef: org.VerifyFlywayChangeStage
+          versionLabel: v1
+          templateInputs:
+            type: Custom
+            variables:
+              - name: dbSchema
+                type: String
+                value: <+pipeline.variables.dbSchema>
+              - name: databaseInstances
+                type: String
+                value: <+pipeline.variables.databaseInstances>
+              - name: instanceExpectedChanges
+                type: String
+                value: <+pipeline.variables.instanceExpectedChanges>
+              - name: maxMatrixConcurrency
+                type: Number
+                value: <+pipeline.variables.maxMatrixConcurrency>
+              - name: kubernetesConnectorRef
+                type: String
+                value: <+pipeline.variables.kubernetesConnectorRef>
+              - name: dockerImageConnectorRef
+                type: String
+                value: <+pipeline.variables.dockerImageConnectorRef>
+  variables:
+    - name: dbSchema
+      type: String
+      required: true
+      value: <+input>
+    - name: databaseInstances
+      type: String
+      required: true
+      value: <+input>
+    - name: instanceExpectedChanges
+      type: String
+      required: true
+      value: <+input>
+    - name: maxMatrixConcurrency
+      type: Number
+      description: Maximum number of parallel database checks as a positive whole number.
+      required: true
+      value: <+input>
+    - name: kubernetesConnectorRef
+      type: String
+      required: true
+      value: <+input>
+    - name: dockerImageConnectorRef
+      type: String
+      required: true
+      value: <+input>
